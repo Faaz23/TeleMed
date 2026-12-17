@@ -7,7 +7,7 @@ export function createAppointmentsHandler({ paymentFor, fetcher = fetch,
   databaseURL = process.env.VITE_FIREBASE_DATABASE_URL || defaultDatabase } = {}) {
   return async function handle(req, send) {
     if (new URL(req.url, 'http://localhost').pathname !== '/api/appointments') return false;
-    if (req.method !== 'GET') { send(405,{error:'Method not allowed.'}); return true; }
+    if (!['GET','PATCH'].includes(req.method)) { send(405,{error:'Method not allowed.'}); return true; }
     const token = /^Bearer ([^\s]+)$/.exec(req.headers.authorization || '')?.[1];
     if (!token || token.length > 10000) { send(401,{error:'Please sign in first.'}); return true; }
     try {
@@ -20,6 +20,26 @@ export function createAppointmentsHandler({ paymentFor, fetcher = fetch,
       const user = (await account.json())?.users?.[0];
       if (!user?.localId || user.disabled) { send(401,{error:'Please sign in again.'}); return true; }
       const uid = user.localId;
+      if (req.method === 'PATCH') {
+        let raw = '';
+        for await (const chunk of req) { raw += chunk.toString(); if (raw.length > 4096) {send(413,{error:'Request too large.'});return true;} }
+        let p; try {p=JSON.parse(raw);} catch {send(400,{error:'Invalid JSON.'});return true;}
+        if (!p || !['new','existing'].includes(p.kind) || typeof p.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(p.id) || !['cancel','reschedule'].includes(p.action)) {send(400,{error:'Invalid appointment change.'});return true;}
+        if (p.action === 'reschedule' && (typeof p.dateTime !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.dateTime) || !(Date.parse(p.dateTime)>Date.now()))) {send(400,{error:'Choose a future date and time.'});return true;}
+        const url = new URL(databaseURL.replace(/\/$/,'')+'/appointments/'+p.kind+'/'+p.id+'.json');
+        url.searchParams.set('auth',token);
+        const current = await fetcher(url,{headers:{'X-Firebase-ETag':'true'},signal:AbortSignal.timeout(10000)});
+        if (!current.ok) {send(503,{error:'Cannot read appointment.'});return true;}
+        const a = await current.json();
+        if (!a || a.userId !== uid) {send(404,{error:'Appointment not found.'});return true;}
+        if (a.status === 'cancelled' || !(Date.parse(a.dateTime)>Date.now())) {send(409,{error:'Only upcoming appointments can be changed.'});return true;}
+        const etag = current.headers.get('etag');
+        if (!etag) {send(503,{error:'Cannot safely update appointment.'});return true;}
+        const updated = p.action === 'cancel' ? {...a,status:'cancelled'} : {...a,dateTime:p.dateTime};
+        const saved = await fetcher(url,{method:'PUT',headers:{'Content-Type':'application/json','If-Match':etag},body:JSON.stringify(updated),signal:AbortSignal.timeout(10000)});
+        if (!saved.ok) {send(saved.status===412?409:503,{error:'Appointment could not be updated. Refresh and try again.'});return true;}
+        send(200,{ok:true});return true;
+      }
       const groups = await Promise.all(['new','existing'].map(async kind => {
         const url = new URL(databaseURL.replace(/\/$/,'')+'/appointments/'+kind+'.json');
         url.searchParams.set('orderBy',JSON.stringify('userId'));
@@ -35,7 +55,7 @@ export function createAppointmentsHandler({ paymentFor, fetcher = fetch,
         const data = await response.json();
         return await Promise.all(Object.entries(data || {}).filter(([,a])=>a?.userId === uid).map(async ([id,a]) => ({
           id, kind, doctor:String(a.doctor || ''), speciality:String(a.speciality || ''), dateTime:String(a.dateTime || ''), communication:String(a.communication || ''),
-          payment:await paymentFor(kind,id)
+          status:a.status === 'cancelled' ? 'cancelled' : 'scheduled', payment:await paymentFor(kind,id)
         })));
       }));
       const appointments = groups.flat().sort((a,b) => (Date.parse(a.dateTime)||0) - (Date.parse(b.dateTime)||0));
