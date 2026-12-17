@@ -1,6 +1,6 @@
 body {
     font-family: 'Prompt', sans-serif;
-    background-image: url('bgimg.avif');
+    background-image: url('../images/bgimg.avif');
     background-size: cover;
     display: flex;
     justify-content: center;
@@ -12,22 +12,22 @@ body {
 #logo {
     display: flex;
     width: 5%;
-    height: auto;
+    height: auto; 
 }
 
 #logo img {
-    max-width: 100%;
-    height: auto;
+    max-width: 100%; 
+    height: auto;  
 }
 
 #container {
-    width: 60%;
+    width: 60%; 
     margin: 50px auto;
     background-color: rgba(255, 255, 255, 0.9);
     padding: 20px;
     border-radius: 10px;
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-    position: relative;
+    position: relative; 
 }
 
 #symptomForm {
@@ -41,23 +41,21 @@ body {
 label {
     display: block;
     margin-bottom: 5px;
-    font-size: 1.1em;
+    font-size: 1.1em; 
 }
 
-input[type="text"],
-textarea,
-select {
+input[type="text"], textarea, select {
     width: calc(100% - 22px);
-    padding: 12px;
+    padding: 12px; 
     border: 1px solid #ccc;
     border-radius: 5px;
     box-sizing: border-box;
-    font-size: 1.1em;
+    font-size: 1.1em; 
 }
 
 button {
     width: 100%;
-    padding: 12px;
+    padding: 12px; 
     background-color: rgb(95, 95, 95);
     color: white;
     border: none;
@@ -81,15 +79,15 @@ button:hover {
 
 #homeButton {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 10px; 
+    right: 10px; 
     background-color: #f0f0f0;
-    padding: 8px 12px;
+    padding: 8px 12px; 
     border-radius: 5px;
-    text-decoration: none;
-    color: #333;
+    text-decoration: none; 
+    color: #333; 
 }
 
 #homeButton i {
-    font-size: 1.2em;
+    font-size: 1.2em; 
 }

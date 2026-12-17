@@ -1,0 +1,29 @@
+/* Layout wrapper only. Original styling remains in public/assets/css/styles.css. */
+body { display: block; }
+#root { display: flex; flex-direction: column; min-height: 100vh; }
+/* Original project uses a 3rd-party script for dropdown positioning. */
+#user-dropdown { z-index: 1100; }
+
+/* Local chatbot launcher. Keep it above the homepage content at every viewport. */
+.chatbot-launcher {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  border: 2px solid #683da8;
+  border-radius: 50%;
+  background: #fff;
+  text-decoration: none;
+  box-shadow: 0 3px 12px rgba(0,0,0,.2);
+  overflow: visible;
+}
+.chatbot-launcher img { display: block; width: 36px; height: 36px; object-fit: contain; }
+.chatbot-launcher:hover { background: #f4edf9; }
+.chatbot-launcher:focus-visible { outline: 3px solid #683da8; outline-offset: 3px; }

@@ -5,7 +5,7 @@ h2{
 }
 body {
     font-family: "Prompt", serif;
-    background-image: url('bgimg.avif'); 
+    background-image: url('../images/bgimg.avif'); 
     background-size: cover;
     display: flex;
     justify-content: center;

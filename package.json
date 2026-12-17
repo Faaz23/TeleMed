@@ -1,16 +1,25 @@
 {
-  "name": "telemedicine",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "telemed-react-original-ui-chatbot",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "node sms.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "api": "node server/index.js",
+    "start": "node scripts/start.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "twilio": "^4.23.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "firebase": "^11.3.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.20"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
