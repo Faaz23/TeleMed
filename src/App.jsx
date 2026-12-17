@@ -1,6 +1,8 @@
 import React from 'react';
 import Navbar from './components/Navbar.jsx';
 import { uploadVitals } from './lib/firebaseVitals.js';
+import { auth } from './lib/firebaseClient.js';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 
 export default function App() {
   const [userEmail, setUserEmail] = React.useState(() => localStorage.getItem('userEmail') || '');
@@ -15,6 +17,15 @@ export default function App() {
   const uploadRef = React.useRef(null);
   const appointmentRef = React.useRef(null);
   const [qrPosition, setQrPosition] = React.useState({});
+
+  React.useEffect(() => onAuthStateChanged(auth, user => {
+    setUserEmail(user?.email || '');
+    if (!user) localStorage.removeItem('userEmail');
+  }), []);
+  async function logout() {
+    try { await signOut(auth); localStorage.removeItem('userEmail'); setUserEmail(''); }
+    catch { alert('Could not sign out. Please try again.'); }
+  }
 
   function requireSignIn(event) {
     event?.preventDefault();
@@ -63,7 +74,7 @@ export default function App() {
 
   return <>
     <Navbar userEmail={userEmail} onUpload={toggleUpload} onAppointment={toggleAppointment}
-      onLogout={() => { localStorage.removeItem('userEmail'); setUserEmail(''); }} />
+      onLogout={logout} />
     <section id="MainBody">
       <section id="link-boxes">
         <div className="link-box" id="upload-box"><a href="#" onClick={toggleUpload}>Upload Data</a></div>
@@ -91,6 +102,7 @@ export default function App() {
       </form>
       <section id="book-appointment-fields" ref={appointmentRef} style={{display:appointmentOpen ? 'block':'none'}}>
         <div id="user-selection" style={{textAlign:'center', marginBottom:20}}>
+          <a className="appointments-selection-link" href="/my_appointments.html">My Appointments</a>
           <label><input type="radio" name="userType" value="new" onChange={() => {window.location.href='/new_user_appointment.html';}} /> New User</label>
           <label><input type="radio" name="userType" value="existing" onChange={() => {window.location.href='/existing_user_appointment.html';}} /> Existing User</label>
         </div>

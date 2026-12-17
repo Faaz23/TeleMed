@@ -27,3 +27,6 @@ body { display: block; }
 .chatbot-launcher img { display: block; width: 36px; height: 36px; object-fit: contain; }
 .chatbot-launcher:hover { background: #f4edf9; }
 .chatbot-launcher:focus-visible { outline: 3px solid #683da8; outline-offset: 3px; }
+.appointments-menu-link { display:block; padding: 8px 0; color:#683da8; font-weight:600; text-decoration:none; }
+.appointments-menu-link:hover { text-decoration:underline; }
+.appointments-selection-link { display:block; margin:0 auto 12px; color:#683da8; font-weight:600; }

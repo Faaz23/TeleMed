@@ -1,4 +1,5 @@
 import { createPaymentHandler } from './payments.js';
+import { createAppointmentsHandler } from './appointments.js';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -16,8 +17,10 @@ export function validateChat(payload) {
 
 export function startServer() {
   const payment = createPaymentHandler();
+  const appointments = createAppointmentsHandler({paymentFor:payment.paymentFor});
   const server = http.createServer(async (req, res) => {
     const send = (status, data) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}); res.end(JSON.stringify(data)); };
+    if (await appointments(req,send)) return;
     if (await payment(req,send)) return;
     if (req.url === '/api/health' && req.method === 'GET') return send(200, {ok:true, model});
     if (req.url !== '/api/chat' || req.method !== 'POST') return send(404, {error:'Not found'});

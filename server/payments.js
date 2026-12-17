@@ -12,7 +12,7 @@ export function createPaymentHandler({key=process.env.STRIPE_SECRET_KEY, webhook
     const result=await response.json(); if(!response.ok) throw new Error('Stripe request failed. Check test configuration.'); return result;
   }
   function reconcile(record, session){if(session.id!==record.session || session.metadata?.payment_id!==record.id || session.amount_total!==fee || session.currency!==currency || session.livemode!==false) throw new Error('Checkout verification failed.'); if(session.payment_status==='paid') record.status='paid'; else if(record.status!=='paid' && session.status==='expired') record.status='expired'; save();}
-  return async function handle(req,send){
+  async function handle(req,send){
     const url=new URL(req.url,'http://localhost'); if(!url.pathname.startsWith('/api/payment/')) return false;
     try {
       let raw=''; if(req.method==='POST') for await(const chunk of req){raw+=chunk;if(raw.length>1000000){send(413,{error:'Request too large'});return true;}}
@@ -39,5 +39,20 @@ export function createPaymentHandler({key=process.env.STRIPE_SECRET_KEY, webhook
       }
       send(404,{error:'Not found'});
     } catch(e){send(503,{error:e.message==='Configure a Stripe test secret key first.'?e.message:'Payment service unavailable. Please retry.'});} return true;
+  }
+  // Called only for appointments the authenticated user owns. Never take an ID from
+  // an unauthenticated dashboard request, and keep historical local records usable.
+  handle.paymentFor = async (kind, appointmentId) => {
+    const matches = Object.values(records).filter(r => r.kind === kind && r.appointmentId === appointmentId);
+    if (!matches.length) return {status:'not-recorded'};
+    const paid = matches.find(r => r.status === 'paid');
+    if (paid) return {status:'paid', id:paid.id};
+    const record = matches.find(r => r.status === 'pending') || matches.at(-1);
+    if (record.session && record.status === 'pending') {
+      try { reconcile(record, await stripe('checkout/sessions/'+encodeURIComponent(record.session))); }
+      catch { return {status:'unknown', id:record.id}; }
+    }
+    return {status:record.status, id:record.id};
   };
+  return handle;
 }

@@ -85,3 +85,34 @@ The homepage now has a bottom-left local chatbot launcher (leaving the existing 
 
 ## Stripe test-mode payment (local prototype)
 The original INR 100 fee is preserved. Set `STRIPE_SECRET_KEY` in your ignored local `.env` before `npm run start` (or set the variable in PowerShell before running the standalone API). Never commit the key. Start Vite at localhost:5173 (or set TELEMED_ORIGIN to its actual origin). Book with fictional data, then use Stripe's test card 4242 4242 4242 4242, any future expiry and any three-digit CVC. Cancel and retry or return home unpaid. Payment status is checked server-side against Stripe, not inferred from redirect. Local records in data/payments.json link to the Firebase appointment key but do not update Firebase; the next dashboard can integrate these records. This is a local-only prototype: registration is not authenticated server-side, so do not expose this API publicly or use real patient data. For optional webhooks, run `stripe listen --forward-to localhost:3001/api/payment/webhook` and set STRIPE_WEBHOOK_SECRET to the displayed signing secret before restarting the API. Test-mode INR availability depends on your Stripe account. No real payments are enabled.
+
+## My Appointments
+
+After signing in, use the account menu (your initial in the homepage navigation) or the Book Appointment section to open **My Appointments**. You can also use `http://localhost:5173/my_appointments.html`. The dashboard displays existing and new-user bookings for the authenticated Firebase account, upcoming/past filters, appointment details and the associated locally stored Stripe test payment status. Pay Later can be resumed from an existing payment record. Old bookings without a linked record show "No payment record"; the dashboard never guesses that payment succeeded. No patient name, phone, reason for consultation or medical document is returned by this dashboard endpoint.
+
+### Firebase Realtime Database setup
+
+The backend verifies the Firebase sign-in token, requests only appointments whose `userId` equals that authenticated user's UID, and checks ownership again before exposing booking details or a payment link. The query requires a `userId` index at both `appointments/new` and `appointments/existing`. If your database reports an index error, add the following appointment-specific rules through Firebase Console → Realtime Database → Rules. Merge the `appointments` subtree into your existing rules; preserve other required paths. Review any existing rules at parent paths, because a broader .read or .write rule above this subtree overrides tighter descendant rules. This demo is for fictional data only.
+
+```json
+{
+  "appointments": {
+    "new": {
+      ".indexOn": ["userId"],
+      ".read": "auth != null && query.orderByChild == 'userId' && query.equalTo == auth.uid",
+      "$appointmentId": {
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() == auth.uid"
+      }
+    },
+    "existing": {
+      ".indexOn": ["userId"],
+      ".read": "auth != null && query.orderByChild == 'userId' && query.equalTo == auth.uid",
+      "$appointmentId": {
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() == auth.uid"
+      }
+    }
+  }
+}
+```
+
+These example rules allow creating and listing one's own appointments while denying other reads and writes at these collections, assuming no broader parent rules. They are intended as an appointment-specific starting point, not comprehensive production database rules. The deployed Firebase rules have not been changed automatically. Local Stripe payment records are retained in ignored `data/payments.json`; keep that directory between Git updates. The legacy payment endpoints still use local opaque references and are not intended for public deployment.
