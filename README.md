@@ -52,7 +52,20 @@ ollama pull llama3.2
 Copy-Item .env.example .env
 ```
 
-Set your own Stripe **test** secret key in the ignored local `.env` file if testing payments. Configure a demo-only Firebase project with appropriate rules and matching client/backend configuration (see below). Do not use any real patient data or production credentials.
+Set your own Stripe **test** secret key in the ignored local `.env` file if testing payments. For an independent demo, create a demo-only Firebase project, enable the sign-in provider(s) used by the app and Realtime Database, then copy your Firebase web app's configuration into the following variables in `.env`:
+
+```dotenv
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_DATABASE_URL=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+STRIPE_SECRET_KEY=
+```
+
+The `VITE_FIREBASE_*` values are public client configuration, not private server credentials. Set database rules for isolated fictional data and the required owner queries (see below). Keep the Stripe key private. Do not use any real patient data or production credentials.
 
 ```powershell
 npm.cmd run start
