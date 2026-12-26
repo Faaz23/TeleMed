@@ -2,7 +2,7 @@
 
 A full-stack web application built from my bachelor's thesis project. TeleMed brings appointment booking, a patient appointment dashboard, sandbox payments and a local AI information assistant into one interface, while preserving the original visual design.
 
-**Current implementation:** [main](https://github.com/Faaz23/TeleMed)
+**[Latest React source](https://github.com/Faaz23/TeleMed/tree/react-development)** · [Original HTML/JavaScript version](https://github.com/Faaz23/TeleMed/tree/main)
 
 > Portfolio prototype for fictional data only. It is not a clinical application, a diagnostic service or a production payment system.
 
@@ -45,7 +45,7 @@ flowchart LR
 Requirements: Git, Node.js 22+ and Ollama. On Windows, install them once and restart VS Code so their PATH entries are available.
 
 ```powershell
-git clone --branch main https://github.com/Faaz23/TeleMed.git TeleMed-Dev
+git clone --branch react-development https://github.com/Faaz23/TeleMed.git TeleMed-Dev
 cd TeleMed-Dev
 npm.cmd ci
 ollama pull llama3.2
