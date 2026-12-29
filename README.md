@@ -115,3 +115,30 @@ Run `npm.cmd ci` again if dependency files change. Separate commands `npm.cmd ru
 
 TeleMed began as an HTML/CSS/JavaScript thesis project. The React version incrementally migrated the original UI and added local AI, a backend payment integration and appointment management. The original version remains in the repository history.
 
+
+## Hosted preview — chatbot phase
+
+Vercel builds the original Vite frontend and serves `api/chat.js` as a Node.js
+function. The local `npm run start` / Ollama workflow is unchanged. The hosted
+chat defaults to a clearly labelled guided demo using a fixed question catalogue,
+without an external AI key or user data storage. Try "What is TeleMed?" or
+"How do I book an appointment?". Free-text requests outside the catalogue return
+a scope notice; no typed messages or chat history are forwarded to a provider.
+
+Optional hosted generation is restricted to Vercel Preview deployments and uses Gemini only for predefined, non-personal prompts.
+Set `TELEMED_HOSTED_AI=true`, `GEMINI_API_KEY` and `GEMINI_MODEL` (an available
+Gemini model ID) as server-only **Preview** environment variables. Never prefix a
+secret with VITE_. Enable only in an access-protected preview and with provider
+quotas or a hard spending limit confirmed; public generation requires abuse
+controls before promotion. On provider failure the response is labelled guided
+demo. No live provider request was tested in the local test suite.
+
+The preview does not enable appointment or payment APIs, and SMS is intentionally
+disabled. Do not enter real patient data or credentials in the preview; a separate
+demo Firebase project and reviewed access rules, payment ownership checks and
+persistent storage are required before advertising end-to-end hosted booking.
+The existing production deployment is not changed by this preview branch.
+
+Test locally: `npm test && npm run build`. On Vercel select Vite, Node 22 or newer,
+build command `npm run build`, output directory `dist`. Check the preview URL
+`/api/chat` for JSON mode, then open `/chatbot.html` and send a supported question.

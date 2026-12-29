@@ -25,12 +25,12 @@ export default function Chatbot() {
         method:'POST', headers:{ 'Content-Type':'application/json' },
         body: JSON.stringify({messages:next.slice(-MAX_HISTORY)}), signal:abort.signal,
       });
-      const body = await response.json();
+      const body = await response.json().catch(() => { throw new Error('Chat service unavailable. Please try again later.'); });
       if (!response.ok) throw new Error(body.error || 'Chat service unavailable.');
       if (typeof body.reply !== 'string' || !body.reply.trim()) throw new Error('Empty response from the assistant.');
-      setMessages(previous => [...previous, {role:'assistant', content:body.reply}]);
+      setMessages(previous => [...previous, {role:'assistant', content:body.mode === 'guided-demo' ? 'Guided demo (not AI): ' + body.reply : body.mode === 'hosted-ai' ? 'Hosted AI: ' + body.reply : body.reply}]);
     } catch (reason) {
-      if (reason.name !== 'AbortError') setError(reason.message === 'Failed to fetch' ? 'Cannot contact the local chatbot API. Start the API server in a separate terminal.' : reason.message);
+      if (reason.name !== 'AbortError') setError(reason.message === 'Failed to fetch' ? 'Cannot contact the chatbot API. If running locally, start the API server.' : reason.message);
     } finally { controller.current = null; setLoading(false); }
   }
   function reset() {
@@ -59,3 +59,4 @@ export default function Chatbot() {
     <button className="reset-button" type="button" onClick={reset} aria-label="Clear conversation">Reset</button>
   </div>;
 }
+
