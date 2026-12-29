@@ -11,3 +11,34 @@ test('deployment defaults to simulation without key, rejects live keys and produ
 test('checkout sends fixed fee and hashes owner, validates URL and idempotency',async()=>{let options;const h=createDemoPayment({env,fetcher:async(url,o)=>{options=o;return Response.json(session);}});const r=await h(request({action:'create',id,owner,amount:1,name:'private fictional name'}));assert.equal(r.status,200);assert.equal((await r.json()).sessionId,sessionId);assert.equal(options.body.get('line_items[0][price_data][unit_amount]'),'10000');assert.equal(options.body.get('metadata[demo_owner]'),session.metadata.demo_owner);assert.doesNotMatch(options.body.toString(),/private|aaaaaa/);assert.match(options.headers['Idempotency-Key'],/^telemed-demo-/);});
 test('status only trusts matching test session, booking, owner and amount',async()=>{for(const [extra,code] of [[{},200],[{livemode:true},404],[{amount_total:1},404],[{metadata:{demo_booking:id,demo_owner:'wrong'}},404]]){const h=createDemoPayment({env,fetcher:async()=>Response.json({...session,...extra})});const r=await h(request({action:'status',id,owner,sessionId}));assert.equal(r.status,code);if(code===200)assert.equal((await r.json()).status,'stripe-test-paid');}});
 test('rejects foreign origin and invalid ownership before contacting Stripe',async()=>{const h=createDemoPayment({env,fetcher:()=>assert.fail('provider called')});assert.equal((await h(request({action:'create',id,owner},'https://evil.example'))).status,403);assert.equal((await h(request({action:'create',id,owner:'invalid'}))).status,400);});
+test('Stripe failures expose safe categories and never raw provider messages or keys',async()=>{
+  for(const [status,provider,code] of [
+    [401,{},'authentication'],[403,{},'permission'],[429,{},'rate_limit'],
+    [400,{code:'amount_too_small'},'amount'],[400,{type:'idempotency_error'},'idempotency'],
+    [400,{},'invalid_request'],[503,{},'unavailable']
+  ]){
+    const logs=[];
+    const h=createDemoPayment({env,logger:(...args)=>logs.push(args),fetcher:async()=>Response.json({error:{...provider,message:'SECRET sk_test_mock patient data'}},{status,headers:{'request-id':'req_ABC123'}})});
+    const r=await h(request({action:'create',id,owner}));
+    assert.equal(r.status,502);
+    const data=await r.json();
+    assert.equal(data.code,code);
+    assert.doesNotMatch(JSON.stringify([data,logs]),/SECRET|sk_test_mock|patient data/);
+    assert.match(JSON.stringify(logs),/req_ABC123/);
+  }
+});
+test('failed or unverified provider responses never return a checkout URL',async()=>{
+  for(const [fetcher,code] of [
+    [async()=>{throw Error('secret');},'unavailable'],
+    [async()=>Response.json({...session,livemode:true}),'verification'],
+    [async()=>Response.json({...session,url:'https://example.com/'}),'verification']
+  ]){
+    const h=createDemoPayment({env,fetcher,logger:()=>{}});
+    const r=await h(request({action:'create',id,owner}));
+    assert.equal(r.status,502);
+    const body=await r.json();
+    assert.equal(body.code,code);
+    assert.equal(body.url,undefined);
+    assert.doesNotMatch(JSON.stringify(body),/secret/);
+  }
+});

@@ -10,14 +10,43 @@ function requestOrigin(url,env){
   const known=[env.VERCEL_URL,env.VERCEL_BRANCH_URL].filter(Boolean);
   return u.protocol==='https:'&&known.includes(u.hostname)&&!u.port?u.origin:null;
 }
-export function createDemoPayment({env=process.env,fetcher=fetch}={}){
+const errors={
+  authentication:'Stripe rejected the test key. Check the Stripe sandbox secret key in Vercel.',
+  permission:'The Stripe test key does not have the required Checkout permissions.',
+  amount:'Stripe rejected the demo fee or currency for this sandbox account.',
+  idempotency:'Stripe could not reuse this checkout. Try a new fictional booking.',
+  rate_limit:'Stripe is temporarily rate-limiting requests. Try again shortly.',
+  invalid_request:'Stripe rejected the checkout configuration. Check the Stripe sandbox request log.',
+  unavailable:'Stripe sandbox is temporarily unavailable. Try again shortly.',
+  verification:'Stripe returned a checkout that could not be verified. No payment was recorded.'
+};
+class PaymentError extends Error {
+  constructor(code){super(errors[code]);this.code=code;}
+}
+function classifyStripeError(status,error){
+  if(status===401)return 'authentication';
+  if(status===403)return 'permission';
+  if(status===429)return 'rate_limit';
+  if(status===409||error?.type==='idempotency_error')return 'idempotency';
+  if(['amount_too_small','amount_too_large','currency_not_supported','invalid_currency'].includes(error?.code))return 'amount';
+  return status>=400&&status<500?'invalid_request':'unavailable';
+}
+export function createDemoPayment({env=process.env,fetcher=fetch,logger=console.warn}={}){
   const enabled=env.VERCEL_ENV==='preview'&&env.TELEMED_HOSTED_PAYMENTS==='true'&&/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY||'');
   async function stripe(path,params,idempotency){
     const headers={Authorization:'Bearer '+env.STRIPE_SECRET_KEY};
     if(params) headers['Content-Type']='application/x-www-form-urlencoded';
     if(idempotency)headers['Idempotency-Key']=idempotency;
     const r=await fetcher('https://api.stripe.com/v1/checkout/sessions'+path,{method:params?'POST':'GET',headers,body:params,signal:AbortSignal.timeout(10000)});
-    if(!r.ok)throw Error('Stripe sandbox unavailable.');
+    if(!r.ok){
+      const error=(await r.json().catch(()=>({})))?.error;
+      const code=classifyStripeError(r.status,error);
+      // Log only a controlled category, status and validated Stripe request ID.
+      // Never log provider messages, headers, API keys or booking information.
+      const requestId=r.headers.get('request-id')||'';
+      logger('TeleMed Stripe checkout failure',{status:r.status,code,...(/^req_[A-Za-z0-9]{1,100}$/.test(requestId)?{requestId}:{})});
+      throw new PaymentError(code);
+    }
     return r.json();
   }
   return async request=>{
@@ -38,7 +67,7 @@ export function createDemoPayment({env=process.env,fetcher=fetch}={}){
         // The user cannot supply amount, patient details or redirect URL.
         const params=new URLSearchParams({mode:'payment','line_items[0][price_data][currency]':currency,'line_items[0][price_data][unit_amount]':String(amount),'line_items[0][price_data][product_data][name]':'TeleMed fictional consultation (test only)','line_items[0][quantity]':'1','metadata[demo_booking]':id,'metadata[demo_owner]':ownerHash,'success_url':origin+'/demo_payment.html?id='+id+'&session_id={CHECKOUT_SESSION_ID}','cancel_url':origin+'/demo_payment.html?id='+id+'&result=cancel','payment_method_types[0]':'card'});
         const s=await stripe('',params,'telemed-demo-'+hash(id+owner));
-        if(!matches(s)||!sessionPattern.test(s.id||'')||typeof s.url!=='string'||new URL(s.url).origin!=='https://checkout.stripe.com')throw Error('Checkout could not be verified.');
+        if(!matches(s)||!sessionPattern.test(s.id||'')||typeof s.url!=='string'||new URL(s.url).origin!=='https://checkout.stripe.com')throw new PaymentError('verification');
         return json(200,{sessionId:s.id,url:s.url});
       }
       if(action==='status'&&typeof sessionId==='string'&&sessionPattern.test(sessionId)){
@@ -47,7 +76,11 @@ export function createDemoPayment({env=process.env,fetcher=fetch}={}){
         return json(200,{status:s.payment_status==='paid'&&s.status==='complete'?'stripe-test-paid':s.status==='expired'?'expired':'pending'});
       }
       return json(400,{error:'Invalid payment action.'});
-    }catch{return json(502,{error:'Stripe sandbox unavailable. Try again later.'});}
+    }catch(error){
+      const code=error instanceof PaymentError?error.code:'unavailable';
+      if(!(error instanceof PaymentError)||code==='verification')logger('TeleMed Stripe checkout failure',{code});
+      return json(502,{error:errors[code],code});
+    }
   };
 }
 export default {fetch:createDemoPayment()};
