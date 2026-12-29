@@ -299,3 +299,7 @@ body { display: block; height: auto; overflow: auto; }
   .chatbot-page .chat-container { width: min(52vw, 540px); flex: 0 1 540px; max-width: 100%; }
   .chatbot-page .reset-button { flex: 0 0 64px; width: 64px; height: 64px; font-size: 15px; }
 }
+
+/* Suggestions wrap instead of forcing a horizontal scrollbar. */
+.chatbot-page .chat-suggestions { flex-wrap: wrap; overflow-x: visible; gap: 5px; }
+.chatbot-page .chat-suggestions button { flex: 0 1 auto; max-width: 100%; white-space: normal; text-align: left; }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { chatBlocks, inlineParts } from '../lib/chatFormatting.js';
+import { offlineDemoReply } from '../lib/chatDemo.js';
 
 function Inline({text}) {
   return inlineParts(text).map((part,i) => {
@@ -9,7 +10,7 @@ function Inline({text}) {
 }
 function AssistantMessage({message}) {
   return <>
-    {message.mode && <span className="chat-mode">{message.mode === 'hosted-ai' ? 'Hosted AI' : 'Guided demo · not AI'}</span>}
+    {message.mode && <span className="chat-mode">{message.mode === 'hosted-ai' ? 'Hosted AI' : message.mode === 'offline-guide' ? 'Offline guide · AI unavailable' : 'Guided demo · not AI'}</span>}
     <div className="chat-markdown">{chatBlocks(message.content).map((block,i) => {
       if (block.type === 'ul' || block.type === 'ol') {
         const Tag = block.type;
@@ -42,6 +43,8 @@ export default function Chatbot() {
     const next = [...messages, {role:'user', content}];
     setMessages(next); setDraft(''); setError(''); setLoading(true);
     const abort = new AbortController(); controller.current = abort;
+    const hosted = window.location.hostname.endsWith('.vercel.app') || messages.some(m=>m.mode);
+    const deadline = hosted ? setTimeout(()=>abort.abort(new DOMException('Chat service timed out','TimeoutError')),15000) : null;
     try {
       const response = await fetch('/api/chat', {
         method:'POST', headers:{ 'Content-Type':'application/json' },
@@ -53,8 +56,15 @@ export default function Chatbot() {
       if (controller.current !== abort) return;
       setMessages(previous => [...previous, {role:'assistant', content:body.reply, mode:['guided-demo','hosted-ai'].includes(body.mode) ? body.mode : undefined}]);
     } catch (reason) {
-      if (controller.current === abort && reason.name !== 'AbortError') setError(reason.message === 'Failed to fetch' ? 'Cannot contact the chatbot API. If running locally, start the API server.' : reason.message);
-    } finally { if (controller.current === abort) { controller.current = null; setLoading(false); } }
+      if (controller.current === abort && reason.name !== 'AbortError') {
+        if (hosted) {
+          setMessages(previous=>[...previous,{role:'assistant',content:offlineDemoReply(next),mode:'offline-guide'}]);
+        } else {
+          setError(reason.message === 'Failed to fetch' ? 'Cannot contact the chatbot API. If running locally, start the API server.' : reason.message);
+          setDraft(content);
+        }
+      }
+    } finally { if (deadline !== null) clearTimeout(deadline); if (controller.current === abort) { controller.current = null; setLoading(false); } }
   }
   function reset() {
     controller.current?.abort(); controller.current = null;

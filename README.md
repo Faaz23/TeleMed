@@ -145,3 +145,5 @@ The existing production deployment is not changed by this preview branch.
 Test locally: `npm test && npm run build`. On Vercel select Vite, Node 22 or newer,
 build command `npm run build`, output directory `dist`. Check the preview URL
 `/api/chat` for JSON mode, then open `/chatbot.html` and send a supported question.
+
+If a preview gateway returns an invalid response or the hosted request times out, the browser provides a clearly labelled offline guide using fixed content. Gemini calls have a seven-second timeout; the Vercel chat function has a 30-second execution budget. No extra AI requests are made on failure.
