@@ -1,4 +1,26 @@
 import React from 'react';
+import { chatBlocks, inlineParts } from '../lib/chatFormatting.js';
+
+function Inline({text}) {
+  return inlineParts(text).map((part,i) => {
+    const Tag = ['strong','em','code'].includes(part.type) ? part.type : React.Fragment;
+    return <Tag key={i}>{part.text}</Tag>;
+  });
+}
+function AssistantMessage({message}) {
+  return <>
+    {message.mode && <span className="chat-mode">{message.mode === 'hosted-ai' ? 'Hosted AI' : 'Guided demo · not AI'}</span>}
+    <div className="chat-markdown">{chatBlocks(message.content).map((block,i) => {
+      if (block.type === 'ul' || block.type === 'ol') {
+        const Tag = block.type;
+        return <Tag key={i}>{block.items.map((item,j)=><li key={j}><Inline text={item}/></li>)}</Tag>;
+      }
+      const Tag = block.type === 'heading' ? 'h3' : 'p';
+      return <Tag key={i}><Inline text={block.text}/></Tag>;
+    })}</div>
+  </>;
+}
+const suggestions = ['What is TeleMed?', 'How do I book an appointment?', 'How can I prepare for an appointment?', 'How do payments work?'];
 
 const initial = [{ role: 'assistant', content: 'Hello! I am the TeleMed Consultant Manager. I can offer general health information and help you prepare questions for a clinician. I cannot diagnose or prescribe.' }];
 const MAX_HISTORY = 12;
@@ -23,18 +45,19 @@ export default function Chatbot() {
     try {
       const response = await fetch('/api/chat', {
         method:'POST', headers:{ 'Content-Type':'application/json' },
-        body: JSON.stringify({messages:next.slice(-MAX_HISTORY)}), signal:abort.signal,
+        body: JSON.stringify({messages:next.slice(-MAX_HISTORY).map(({role,content})=>({role,content}))}), signal:abort.signal,
       });
       const body = await response.json().catch(() => { throw new Error('Chat service unavailable. Please try again later.'); });
       if (!response.ok) throw new Error(body.error || 'Chat service unavailable.');
       if (typeof body.reply !== 'string' || !body.reply.trim()) throw new Error('Empty response from the assistant.');
-      setMessages(previous => [...previous, {role:'assistant', content:body.mode === 'guided-demo' ? 'Guided demo (not AI): ' + body.reply : body.mode === 'hosted-ai' ? 'Hosted AI: ' + body.reply : body.reply}]);
+      if (controller.current !== abort) return;
+      setMessages(previous => [...previous, {role:'assistant', content:body.reply, mode:['guided-demo','hosted-ai'].includes(body.mode) ? body.mode : undefined}]);
     } catch (reason) {
-      if (reason.name !== 'AbortError') setError(reason.message === 'Failed to fetch' ? 'Cannot contact the chatbot API. If running locally, start the API server.' : reason.message);
-    } finally { controller.current = null; setLoading(false); }
+      if (controller.current === abort && reason.name !== 'AbortError') setError(reason.message === 'Failed to fetch' ? 'Cannot contact the chatbot API. If running locally, start the API server.' : reason.message);
+    } finally { if (controller.current === abort) { controller.current = null; setLoading(false); } }
   }
   function reset() {
-    controller.current?.abort();
+    controller.current?.abort(); controller.current = null;
     setMessages(initial); setDraft(''); setError(''); setLoading(false);
   }
   return <div className={darkMode ? 'chatbot-page dark-mode' : 'chatbot-page'}>
@@ -45,10 +68,11 @@ export default function Chatbot() {
         <button type="button" className="theme-toggle" aria-label="Toggle dark mode" onClick={() => setDarkMode(!darkMode)}>{darkMode ? '☀️' : '🌙'}</button>
       </div>
       <div className={darkMode ? 'chat-body dark-mode' : 'chat-body'} aria-live="polite" aria-relevant="additions text">
-        {messages.map((message, index) => <div key={index} className={`message ${message.role === 'user' ? 'user-message' : 'bot-message'}${darkMode ? ' dark-mode' : ''}`}>{message.content}</div>)}
+        {messages.map((message, index) => <div key={index} className={`message ${message.role === 'user' ? 'user-message' : 'bot-message'}${darkMode ? ' dark-mode' : ''}`}>{message.role === 'assistant' ? <AssistantMessage message={message}/> : message.content}</div>)}
         {loading && <div className="message bot-message bot-loading" role="status">Thinking…</div>}
         <div ref={messagesEnd} />
       </div>
+      {!loading && messages.some(m=>m.mode) && <div className="chat-suggestions" aria-label="Suggested demo questions">{suggestions.map(question=><button type="button" key={question} onClick={()=>setDraft(question)}>{question}</button>)}</div>}
       {error && <p className="chat-error" role="alert">{error}</p>}
       <form className={darkMode ? 'chat-footer dark-mode' : 'chat-footer'} onSubmit={send}>
         <input aria-label="Your message" placeholder="Type your message..." value={draft} maxLength={2000} onChange={event => setDraft(event.target.value)} disabled={loading} />

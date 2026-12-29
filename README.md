@@ -124,6 +124,9 @@ chat defaults to a clearly labelled guided demo using a fixed question catalogue
 without an external AI key or user data storage. Try "What is TeleMed?" or
 "How do I book an appointment?". Free-text requests outside the catalogue return
 a scope notice; no typed messages or chat history are forwarded to a provider.
+Known follow-up phrases can reuse a recognized fixed topic. Responses are concise
+and rendered using a safe Markdown subset; suggested questions are available
+after a hosted response. This is not an unrestricted medical chatbot.
 
 Optional hosted generation is restricted to Vercel Preview deployments and uses Gemini only for predefined, non-personal prompts.
 Set `TELEMED_HOSTED_AI=true`, `GEMINI_API_KEY` and `GEMINI_MODEL` (an available

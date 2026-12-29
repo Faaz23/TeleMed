@@ -40,3 +40,18 @@ test('cloud generation remains disabled in production even if a key is configure
   const handle=createHostedChat({env:{VERCEL_ENV:'production',TELEMED_HOSTED_AI:'true',GEMINI_API_KEY:'fake-for-test',GEMINI_MODEL:'gemini-test'},fetcher:()=>assert.fail('provider called')});
   assert.equal((await (await handle(request('Hello'))).json()).mode,'guided-demo');
 });
+test('fixed follow-up uses recognized topic without sending raw history',async()=>{
+  let body;
+  const handle=createHostedChat({env:{VERCEL_ENV:'preview',TELEMED_HOSTED_AI:'true',GEMINI_API_KEY:'fake-for-test',GEMINI_MODEL:'gemini-test'},fetcher:async(url,options)=>{
+    body=JSON.parse(options.body);return Response.json({candidates:[{content:{parts:[{text:'More about booking.'}]}}]});
+  }});
+  const payload={messages:[{role:'user',content:'Booking'},{role:'assistant',content:'private-example-not-forwarded'},{role:'user',content:'tell me more'}]};
+  const r=await handle(request('unused',{body:JSON.stringify(payload)}));
+  assert.equal((await r.json()).mode,'hosted-ai');
+  assert.match(JSON.stringify(body),/additional concise explanation/);
+  assert.doesNotMatch(JSON.stringify(body),/private-example-not-forwarded|tell me more/i);
+});
+test('overlong answer falls back instead of truncating',async()=>{
+  const handle=createHostedChat({env:{VERCEL_ENV:'preview',TELEMED_HOSTED_AI:'true',GEMINI_API_KEY:'fake-for-test',GEMINI_MODEL:'gemini-test'},fetcher:async()=>Response.json({candidates:[{content:{parts:[{text:'long '.repeat(130)}]}}]})});
+  assert.equal((await (await handle(request('Hello'))).json()).mode,'guided-demo');
+});

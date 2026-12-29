@@ -277,3 +277,25 @@ body { display: block; height: auto; overflow: auto; }
   .chatbot-page .chat-container { margin-left: 0; flex: 0 1 400px; min-width: 0; }
   .chatbot-page .reset-button { margin-left: 0; }
 }
+
+/* Readable model output without changing the existing palette or illustration. */
+.chatbot-page .chat-body { min-height: 0; }
+.chatbot-page .message { line-height: 1.5; font-size: 15px; }
+.chatbot-page .chat-markdown { white-space: normal; }
+.chat-markdown p, .chat-markdown ul, .chat-markdown ol, .chat-markdown h3 { margin: 0 0 .45rem; }
+.chat-markdown > :last-child { margin-bottom: 0; }
+.chat-markdown h3 { font-size: 1em; font-weight: 700; }
+.chat-markdown ul, .chat-markdown ol { padding-left: 1.4em; }
+.chat-markdown li+li { margin-top: .2em; }
+.chat-markdown code { font-size: .9em; overflow-wrap: anywhere; }
+.chat-mode { display: block; font-size: 11px; font-weight: 700; opacity: .8; margin-bottom: 5px; }
+.chat-suggestions { display: flex; gap: 5px; overflow-x: auto; padding: 8px; border-top: 1px solid #ddd; }
+.chat-suggestions button { flex: 0 0 auto; border: 1px solid #bda8dc; color: #683da8; background: transparent; padding: 5px 8px; border-radius: 12px; font-size: 11px; cursor: pointer; }
+.chat-suggestions button:hover, .chat-suggestions button:focus-visible { background: #e9dff7; }
+.dark-mode .chat-suggestions { border-color: #444; }
+.dark-mode .chat-suggestions button { color: #d3b8ff; }
+.dark-mode .chat-suggestions button:hover, .dark-mode .chat-suggestions button:focus-visible { background: #4e2b7f; }
+@media (min-width: 901px) {
+  .chatbot-page .chat-container { width: min(52vw, 540px); flex: 0 1 540px; max-width: 100%; }
+  .chatbot-page .reset-button { flex: 0 0 64px; width: 64px; height: 64px; font-size: 15px; }
+}
