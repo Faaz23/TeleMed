@@ -1,0 +1,39 @@
+/* Keep the original navbar, background, typography, cards and footer.
+   The demo notice is out of the card layout and below the fixed navbar. */
+.hosted-home-notice {
+  position: absolute;
+  top: calc(10vh + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(255,255,255,.92);
+  color: #333;
+  font-size: .85rem;
+  text-align: center;
+}
+.hosted-home-panel {
+  width: 86.5%;
+  max-width: 1240px;
+  margin: 20px auto;
+  padding: 24px;
+  border-radius: 10px;
+  background: #f8f8f8;
+  text-align: center;
+  scroll-margin-top: 12vh;
+}
+.hosted-home-panel h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.hosted-home-panel label { display: inline-block; margin: 10px; }
+.hosted-home-panel button {
+  margin-top: 12px;
+  padding: 6px 16px;
+  border: 1px solid #bbb;
+  background: #eee;
+  border-radius: 5px;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .hosted-home-notice { top: calc(9vh + 5px); font-size: .72rem; }
+}
