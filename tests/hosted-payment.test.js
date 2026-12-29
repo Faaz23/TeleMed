@@ -42,3 +42,21 @@ test('failed or unverified provider responses never return a checkout URL',async
     assert.doesNotMatch(JSON.stringify(body),/secret/);
   }
 });
+test('Endive Checkout migration sends allowed card methods and never reuses the deprecated request key',async()=>{
+  const keys=[];
+  const h=createDemoPayment({env,fetcher:async(url,options)=>{
+    assert.equal(options.body.get('allowed_payment_method_types[0]'),'card');
+    assert.equal(options.body.has('payment_method_types[0]'),false);
+    assert.equal(options.body.has('payment_method_types'),false);
+    keys.push(options.headers['Idempotency-Key']);
+    assert.notEqual(keys.at(-1),'telemed-demo-'+createHash('sha256').update(id+owner).digest('hex'));
+    return Response.json(session);
+  }});
+  for(let i=0;i<2;i++){
+    const response=await h(request({action:'create',id,owner}));
+    assert.equal(response.status,200);
+    assert.equal((await response.json()).sessionId,sessionId);
+  }
+  assert.equal(keys[0],keys[1]);
+  assert.match(keys[0],/^telemed-demo-endive-v2-[0-9a-f]{64}$/);
+});

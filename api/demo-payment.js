@@ -65,8 +65,10 @@ export function createDemoPayment({env=process.env,fetcher=fetch,logger=console.
     try{
       if(action==='create'){
         // The user cannot supply amount, patient details or redirect URL.
-        const params=new URLSearchParams({mode:'payment','line_items[0][price_data][currency]':currency,'line_items[0][price_data][unit_amount]':String(amount),'line_items[0][price_data][product_data][name]':'TeleMed fictional consultation (test only)','line_items[0][quantity]':'1','metadata[demo_booking]':id,'metadata[demo_owner]':ownerHash,'success_url':origin+'/demo_payment.html?id='+id+'&session_id={CHECKOUT_SESSION_ID}','cancel_url':origin+'/demo_payment.html?id='+id+'&result=cancel','payment_method_types[0]':'card'});
-        const s=await stripe('',params,'telemed-demo-'+hash(id+owner));
+        const params=new URLSearchParams({mode:'payment','line_items[0][price_data][currency]':currency,'line_items[0][price_data][unit_amount]':String(amount),'line_items[0][price_data][product_data][name]':'TeleMed fictional consultation (test only)','line_items[0][quantity]':'1','metadata[demo_booking]':id,'metadata[demo_owner]':ownerHash,'success_url':origin+'/demo_payment.html?id='+id+'&session_id={CHECKOUT_SESSION_ID}','cancel_url':origin+'/demo_payment.html?id='+id+'&result=cancel','allowed_payment_method_types[0]':'card'});
+        // Version the key for the Endive API migration: never replay the old 400.
+        // Retries of the corrected request retain a stable key per booking.
+        const s=await stripe('',params,'telemed-demo-endive-v2-'+hash(id+owner));
         if(!matches(s)||!sessionPattern.test(s.id||'')||typeof s.url!=='string'||new URL(s.url).origin!=='https://checkout.stripe.com')throw new PaymentError('verification');
         return json(200,{sessionId:s.id,url:s.url});
       }
