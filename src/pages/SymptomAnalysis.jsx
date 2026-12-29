@@ -14,11 +14,12 @@ const questions = [
   { id: 'food', label: 'Suspicious food/drinks? (Yes/No):', type: 'select' }
 ];
 
-export default function SymptomAnalysis() {
+export default function SymptomAnalysis({demo=false}) {
   const [results, setResults] = useState(null);
   function handleSubmit(event) {
     event.preventDefault();
     if (!event.currentTarget.reportValidity()) return;
+    if (demo) {setResults([]);return;}
     const formData = new FormData(event.currentTarget);
     const symptoms = String(formData.get('symptoms') || '').trim();
     if (!symptoms) return;
@@ -31,17 +32,18 @@ export default function SymptomAnalysis() {
     </ul></section>
     <section id="MainBody">
       <form id="symptomForm" onSubmit={handleSubmit}>
+        {demo&&<p>Fictional questionnaire preview. No personal symptoms or medical data are collected.</p>}
         {questions.map(({id,label,type,required}) => <div className="form-group" key={id}>
           <label htmlFor={id}>{label}</label>
-          {type === 'textarea' ? <textarea id={id} name={id} required={required} /> :
-           type === 'select' ? <select id={id} name={id}><option value="Yes">Yes</option><option value="No">No</option></select> :
-           <input type="text" id={id} name={id} />}
+          {type === 'textarea' ? <textarea id={id} name={id} required={required} {...(demo?{readOnly:true,value:id==='symptoms'?'Example symptoms':'Not applicable'}:{})} /> :
+           type === 'select' ? <select id={id} name={id} disabled={demo}><option value="Yes">Yes</option><option value="No">No</option></select> :
+           <input type="text" id={id} name={id} {...(demo?{readOnly:true,value:'Not applicable'}:{})} />}
         </div>)}
         <button type="submit">Analyze Symptoms</button>
       </form>
       {results !== null && <div id="result" role="status" aria-live="polite">
         <h3>Symptom information</h3>
-        {results.length ? results.map((item, index) => <React.Fragment key={index}>
+        {demo ? <p>This sample demonstrates the questionnaire layout. Diagnostic analysis is disabled in the public portfolio.</p> : results.length ? results.map((item, index) => <React.Fragment key={index}>
           <p>{item.possible}</p><p><strong>General guidance:</strong> {item.actions}</p>
         </React.Fragment>) : <p>No matching patterns were found in this educational demo. This does not mean symptoms are harmless.</p>}
         <h3>Disclaimer:</h3>

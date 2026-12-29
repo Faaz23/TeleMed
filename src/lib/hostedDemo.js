@@ -27,3 +27,16 @@ export function changeBooking(record,action,dateTime) {
   if(action==='reschedule'&&future(dateTime))return {...record,dateTime};
   throw Error('Choose a valid future date and time.');
 }
+
+// Hosted routes and booking mutations require the fictional sign-in session.
+// The storage is intentionally browser-local; this is not a real account database.
+import {assertDemoSession} from './demoSession.js';
+export function readSignedInBookings(storage=localStorage,session=sessionStorage) {
+  assertDemoSession(session);return readBookings(storage);
+}
+export function saveSignedInBooking(record,storage=localStorage,session=sessionStorage) {
+  assertDemoSession(session);return saveBooking(record,storage);
+}
+export function resetSignedInBookings(storage=localStorage,session=sessionStorage) {
+  assertDemoSession(session);resetBookings(storage);
+}

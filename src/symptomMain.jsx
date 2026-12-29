@@ -4,7 +4,7 @@ import {isHostedDemo} from './lib/hostedDemo.js';
 
 const root=createRoot(document.getElementById('root'));
 if (isHostedDemo()) {
-  import('./pages/HostedDemo.jsx').then(module=>{const DemoSymptom=module.DemoSymptom;root.render(<DemoSymptom/>);});
+  import('./pages/SymptomAnalysis.jsx').then(module=>{const SymptomAnalysis=module.default;root.render(<SymptomAnalysis demo/>);});
 } else {
   import('./pages/SymptomAnalysis.jsx').then(module=>{const SymptomAnalysis=module.default;root.render(<SymptomAnalysis/>);});
 }

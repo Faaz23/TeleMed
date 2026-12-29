@@ -1,4 +1,6 @@
-.hosted-demo .demo-banner{background:#eee5f8;border:1px solid #d5c0ef;color:#502d78;padding:12px;border-radius:8px;margin-bottom:22px;font-size:14px}
-.demo-nav,.demo-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.hosted-demo .demo-banner{background:#f1f1f1;border:1px solid #ccc;color:#333;padding:12px;border-radius:8px;margin-bottom:22px;font-size:14px}
+.hosted-demo .demo-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .hosted-demo .demo-form{display:grid;gap:14px;max-width:560px;margin-top:18px}
-.demo-form label{display:grid;gap:6px;font-weight:500}.demo-form select,.demo-form input:not([type=checkbox]){background:white;border:1px solid #bcbcbc;border-radius:6px;padding:10px;font:inherit;width:100%}.demo-form .demo-check{display:flex;align-items:center;gap:8px;font-size:14px}.hosted-demo .appointments-button{background:#683da8}.hosted-demo .appointments-button:hover{background:#4e2b7f}.hosted-demo h1{margin-bottom:20px}.hosted-demo .demo-nav a{font-size:14px}
+.hosted-demo .demo-form label{display:grid;gap:6px;font-weight:500}
+.hosted-demo .demo-form input{background:#fff;border:1px solid #bcbcbc;border-radius:5px;padding:10px;font:inherit;width:100%}
+.hosted-demo h1{margin-bottom:20px}

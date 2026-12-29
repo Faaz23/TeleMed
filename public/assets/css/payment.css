@@ -1,0 +1,17 @@
+/* Original TeleMed payment-box design: gray controls, Prompt, clinical background. */
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+*{box-sizing:border-box}
+body{font-family:'Prompt',sans-serif;background:#f4f4f4 url('../images/bgimg.avif') center/cover fixed no-repeat;color:#333;margin:0;padding:20px;display:flex;justify-content:center;align-items:center;min-height:100vh}
+#root{display:contents}
+#payment-box{background:#fff;padding:30px;border-radius:12px;box-shadow:0 0 15px rgba(0,0,0,.1);width:min(450px,100%);text-align:center}
+#payment-box h1,#payment-box h2{color:#333;font-size:1.5rem;margin-bottom:20px}
+#payment-box p{font-size:1.1rem;color:#555;line-height:1.5;margin:12px 0 20px;overflow-wrap:anywhere}
+#payment-box .amount{font-size:1.6rem;font-weight:600;color:#333}
+#payment-box button{padding:12px 25px;background:grey;color:white;border:0;border-radius:8px;cursor:pointer;font:inherit;font-size:18px;transition:background-color .3s;width:100%;margin:4px 0}
+#payment-box button:hover{background:#000}
+#payment-box button:disabled{opacity:.5;cursor:default}
+#payment-box .payment-option{margin-bottom:12px}
+#payment-box #pay-later-button{background:#ddd;color:#333}
+#payment-box #pay-later-button:hover{background:#ccc}
+#payment-box a{color:#555}
+#payment-box small{color:#555;font-size:12px}

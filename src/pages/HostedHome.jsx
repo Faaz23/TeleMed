@@ -1,13 +1,26 @@
 import React from 'react';
 import Navbar from '../components/Navbar.jsx';
 import './hostedHome.css';
+import {getDemoSession,signOutDemo} from '../lib/demoSession.js';
 
 export default function HostedHome() {
   const [panel, setPanel] = React.useState(null);
+  const [userEmail,setUserEmail] = React.useState(getDemoSession);
+  function logout(){signOutDemo();setUserEmail('');setPanel(null);}
   const panelRef = React.useRef(null);
+  React.useEffect(()=>{
+    function refreshSession(){const email=getDemoSession();setUserEmail(email);if(!email)setPanel(null);}
+    window.addEventListener('pageshow',refreshSession);
+    return ()=>window.removeEventListener('pageshow',refreshSession);
+  },[]);
 
   function togglePanel(name, event) {
     event.preventDefault();
+    if ((name === 'booking'||name === 'upload') && !getDemoSession()) {
+      window.alert('Please sign in to proceed.');
+      window.location.assign('/login.html');
+      return;
+    }
     setPanel(current => current === name ? null : name);
   }
   React.useEffect(() => {
@@ -18,7 +31,7 @@ export default function HostedHome() {
   }, [panel]);
 
   return <>
-    <Navbar userEmail="" onUpload={event => togglePanel('upload', event)}
+    <Navbar userEmail={userEmail} onLogout={logout} onUpload={event => togglePanel('upload', event)}
       onAppointment={event => togglePanel('booking', event)} />
     <section id="MainBody" className="hosted-home">
       <p className="hosted-home-notice">Portfolio demo · Fictional bookings only · No personal data or real charges</p>

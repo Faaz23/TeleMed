@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const home = readFileSync('src/pages/HostedHome.jsx', 'utf8');
 const css = readFileSync('src/pages/hostedHome.css', 'utf8');
 test('hosted homepage reuses the original navbar, labels, cards and footer', () => {
-  assert.match(home, /<Navbar userEmail=""/);
+  assert.match(home, /<Navbar userEmail=\{userEmail\}/);
   for (const [id,label] of [['upload-box','Upload Data'],['book-appointment-box','Book Appointment'],['call-doctors-box','Call Doctors']]) {
     assert.match(home, new RegExp('id="'+id+'".*>'+label+'</a>'));
   }
