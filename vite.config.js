@@ -8,6 +8,6 @@ export default defineConfig({
     main: page('index.html'), login: page('login.html'),
     newAppointment: page('new_user_appointment.html'), existingAppointment: page('existing_user_appointment.html'),
     symptomAnalysis: page('symptom_analysis.html'),
-    chatbot: page('chatbot.html'), appointments: page('my_appointments.html'),
+    chatbot: page('chatbot.html'), appointments: page('my_appointments.html'), demoPayment: page('demo_payment.html'),
   } } },
 });

@@ -147,3 +147,24 @@ build command `npm run build`, output directory `dist`. Check the preview URL
 `/api/chat` for JSON mode, then open `/chatbot.html` and send a supported question.
 
 If a preview gateway returns an invalid response or the hosted request times out, the browser provides a clearly labelled offline guide using fixed content. Gemini calls have a seven-second timeout; the Vercel chat function has a 30-second execution budget. No extra AI requests are made on failure.
+
+### Hosted booking and payment demo
+
+The hosted website is a separate, fictional browser-local workflow. Visitors
+do not submit patient details or real credentials; no Firebase connection,
+medical upload, live doctor calling or symptom diagnosis is enabled in the
+hosted mode. Local development on loopback retains the original Firebase
+and Ollama workflow. Demo bookings support create, list, reschedule and cancel.
+They are persisted in the current browser, not a shared backend database.
+
+The payment page defaults to an explicitly labelled **simulation**. For a real
+Stripe sandbox integration in an access-protected Vercel Preview only, set
+`TELEMED_HOSTED_PAYMENTS=true` and `STRIPE_SECRET_KEY` to a test-only Stripe
+secret (or a suitable restricted test key). No live key is accepted. Keep
+provider quotas and preview access protection enabled. Stripe receives only
+the fixed INR 100 test fee, an example booking ID and a hash of the random
+browser ownership capability; it never receives patient data from this app.
+The return page verifies the checkout session against Stripe, including mode,
+amount, currency, booking and ownership. Payment uses browser-local state and
+on-demand verification, not a clinical or production payment ledger.
+No actual charges, reservations, refunds or webhooks are enabled in the hosted demo.

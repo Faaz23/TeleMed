@@ -1,5 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import MyAppointments from './pages/MyAppointments.jsx';
+import {isHostedDemo} from './lib/hostedDemo.js';
 import './appointments.css';
-createRoot(document.getElementById('root')).render(<MyAppointments />);
+const root=createRoot(document.getElementById('root'));
+if (isHostedDemo()) {
+  import('./pages/HostedDemo.jsx').then(module=>{const DemoAppointments=module.DemoAppointments;root.render(<DemoAppointments/>);});
+} else {
+  import('./pages/MyAppointments.jsx').then(module=>{const MyAppointments=module.default;root.render(<MyAppointments/>);});
+}

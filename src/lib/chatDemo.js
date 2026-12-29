@@ -3,8 +3,8 @@ const topics = [
     question: 'Greet the visitor naturally in one or two short sentences. Ask whether they want to explore booking, payments or appointment preparation. Do not write an overview or heading.',
     reply: 'Hello! I can explain this TeleMed demo, how appointment booking works and how to prepare for a clinician appointment. Try “How do I book an appointment?” or “How can I prepare for an appointment?”' },
   { keys: ['how do i book an appointment', 'book appointment', 'how to book an appointment', 'can i book an appointment', 'how does booking work', 'booking'],
-    question: 'Explain how fictional appointment booking is demonstrated in TeleMed, without claiming the hosted booking backend is available.',
-    reply: 'TeleMed demonstrates an appointment form, a sign-in flow and an appointment dashboard. The hosted booking service is not yet verified. Do not enter real patient details; use the local setup for a complete sandbox booking test.' },
+    question: 'Explain how fictional appointment booking is demonstrated in TeleMed, the hosted browser-local demo does not reserve appointments.',
+    reply: 'Select Book Appointment, choose a fictional clinician and a future time, then confirm. Your example booking appears in My Appointments on this browser. No real appointment is reserved.' },
   { keys: ['how can i prepare for an appointment', 'appointment preparation', 'prepare for appointment', 'how to prepare for an appointment', 'what should i bring'],
     question: 'Give general, non-clinical tips for preparing questions for a clinician appointment.',
     reply: 'Before a clinician appointment, write down the questions you want to ask and bring relevant information directly to your clinician. Use this demo with fictional examples only; do not enter medical records or personal details here.' },
@@ -12,8 +12,8 @@ const topics = [
     question: 'Explain that TeleMed is a software engineering portfolio prototype, not a medical service.',
     reply: 'TeleMed is a portfolio prototype for exploring healthcare software workflows. It is not a medical service, and it does not provide diagnosis, treatment or actual reservations.' },
   { keys: ['how do payments work', 'payment', 'stripe', 'payments', 'how does payment work', 'can i pay online'],
-    question: 'Explain the local Stripe sandbox demonstration, without claiming hosted payments work.',
-    reply: 'The local TeleMed prototype uses Stripe test checkout to demonstrate a consultation fee. Hosted payments are not enabled in this preview. No real payment should be made.' }
+    question: 'Explain the local Stripe sandbox demonstration, the hosted preview can use optional Stripe test checkout or a clearly labelled simulation.',
+    reply: 'The demo shows a ₹100 fictional fee. Use the payment simulation or, when configured in the protected preview, Stripe test checkout. No real payment should be made.' }
 ];
 const normalize = s => s.toLowerCase().trim().replace(/[?!.,]+/g,'').replace(/\s+/g,' ');
 

@@ -59,5 +59,5 @@ test('upstream exception falls back to the fixed response',async()=>{
   const handle=createHostedChat({env:{VERCEL_ENV:'preview',TELEMED_HOSTED_AI:'true',GEMINI_API_KEY:'fake-for-test',GEMINI_MODEL:'gemini-test'},fetcher:async()=>{throw new DOMException('Timeout','TimeoutError')}});
   const result=await (await handle(request('How do I book an appointment?'))).json();
   assert.equal(result.mode,'guided-demo');
-  assert.match(result.reply,/hosted booking service is not yet verified/i);
+  assert.match(result.reply,/No real appointment is reserved/i);
 });

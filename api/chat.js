@@ -45,7 +45,7 @@ export function createHostedChat({env=process.env,fetcher=fetch}={}) {
       try {
         const response = await fetcher('https://generativelanguage.googleapis.com/v1beta/models/'+env.GEMINI_MODEL+':generateContent', {
           method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
-          body:JSON.stringify({systemInstruction:{parts:[{text:'You are explaining a fictional software portfolio demo. No medical advice, diagnosis or treatment. Do not invent capabilities. Speak naturally, as in a short chat. Use at most 60 words, no heading for a greeting, and at most three short bullet points if helpful. Ask one relevant follow-up question if useful. Never use HTML. The hosted booking and payment backends are not enabled. Do not request private data.'}]},
+          body:JSON.stringify({systemInstruction:{parts:[{text:'You are explaining a fictional software portfolio demo. No medical advice, diagnosis or treatment. Do not invent capabilities. Speak naturally, as in a short chat. Use at most 60 words, no heading for a greeting, and at most three short bullet points if helpful. Ask one relevant follow-up question only from booking, appointment preparation, demo scope or payments. Never use HTML. Hosted bookings are fictional and stored in the browser. Payment is a labelled simulation or optional Stripe test checkout; never a real charge. There are no actual healthcare reservations. Do not request private data.'}]},
             contents:[{parts:[{text:topic.question+(followup?' Give one additional concise explanation about this fixed topic.':'')}]}],generationConfig:{maxOutputTokens:300,temperature:0.2}}),
           signal:AbortSignal.timeout(7000)
         });

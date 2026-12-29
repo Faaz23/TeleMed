@@ -1,5 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import SymptomAnalysis from './pages/SymptomAnalysis.jsx';
+import {isHostedDemo} from './lib/hostedDemo.js';
 
-createRoot(document.getElementById('root')).render(<SymptomAnalysis />);
+const root=createRoot(document.getElementById('root'));
+if (isHostedDemo()) {
+  import('./pages/HostedDemo.jsx').then(module=>{const DemoSymptom=module.DemoSymptom;root.render(<DemoSymptom/>);});
+} else {
+  import('./pages/SymptomAnalysis.jsx').then(module=>{const SymptomAnalysis=module.default;root.render(<SymptomAnalysis/>);});
+}
